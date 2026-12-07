@@ -7,6 +7,7 @@ import {
   TransactionBuilder,
   nativeToScVal,
   rpc,
+  xdr,
 } from "@stellar/stellar-sdk";
 
 import type { AppConfig } from "./config.js";
@@ -60,6 +61,7 @@ export type VaultTransactionRequest =
       sourceAccount: string;
       allocationId: string;
       owner: string;
+      refundAddress?: string;
       approver: string;
       token: string;
       perPaymentLimit: string;
@@ -197,16 +199,22 @@ export class VaultTransactionService {
       case "create-allocation":
         return this.contract.call(
           "create_allocation",
-          u64(request.allocationId),
-          address(request.owner).toScVal(),
-          address(request.approver).toScVal(),
-          address(request.token).toScVal(),
-          i128(request.perPaymentLimit),
-          nativeToScVal(request.expiresAtLedger, { type: "u32" }),
-          nativeToScVal(
-            request.allowedRecipients.map((recipient) =>
-              address(recipient).toScVal(),
-            ),
+          xdr.ScVal.scvMap(
+            Object.entries({
+              allowed_recipients: xdr.ScVal.scvVec(
+                request.allowedRecipients.map((recipient) => address(recipient).toScVal()),
+              ),
+              approver: address(request.approver).toScVal(),
+              expires_at_ledger: nativeToScVal(request.expiresAtLedger, { type: "u32" }),
+              id: u64(request.allocationId),
+              owner: address(request.owner).toScVal(),
+              per_payment_limit: i128(request.perPaymentLimit),
+              refund_address: address(request.refundAddress ?? request.owner).toScVal(),
+              token: address(request.token).toScVal(),
+            }).map(([key, val]) => new xdr.ScMapEntry({
+              key: nativeToScVal(key, { type: "symbol" }),
+              val,
+            })),
           ),
         );
       case "deposit":
