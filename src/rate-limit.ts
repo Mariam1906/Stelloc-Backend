@@ -71,9 +71,11 @@ export class PostgresRateLimitStore implements RateLimitStore {
   }
 }
 export type RateClass =
-  "connection-redeem" | "connection-admin" | "financial" | "read" | "write";
+  "auth-session" | "auth-challenge" | "connection-redeem" | "connection-admin" | "financial" | "read" | "write";
 export function classifyRequest(method: string, url: string): RateClass {
   const path = url.split("?")[0] ?? url;
+  if (path === "/v1/auth/sessions") return "auth-session";
+  if (path === "/v1/auth/challenge") return "auth-challenge";
   if (path === "/v1/organization/connection-codes/redeem")
     return "connection-redeem";
   if (path.startsWith("/v1/organization/connection-codes"))
@@ -87,6 +89,8 @@ export function classifyRequest(method: string, url: string): RateClass {
 }
 export function rateBudget(type: RateClass, globalMax = 120): number {
   const caps: Record<RateClass, number> = {
+    "auth-session": 8,
+    "auth-challenge": 12,
     "connection-redeem": 5,
     "connection-admin": 10,
     financial: 40,

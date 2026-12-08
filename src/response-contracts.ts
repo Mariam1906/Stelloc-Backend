@@ -39,6 +39,7 @@ const transaction = z
     transactionHash: z.string(),
     submissionStatus: z.string(),
     confirmationState: z.enum(["pending", "success", "failed"]),
+    organizationId: uuid.optional(),
   })
   .strict();
 const contracts: Record<string, z.ZodTypeAny> = {
@@ -76,6 +77,8 @@ const contracts: Record<string, z.ZodTypeAny> = {
       approved: z.boolean(),
     })
     .passthrough(),
+  "POST /v1/auth/challenge": z.object({ challengeId: uuid, message: z.string().min(1), expiresAt: z.string() }).strict(),
+  "POST /v1/auth/sessions": z.object({ accessToken: z.string().min(1), tokenType: z.literal("Bearer"), expiresAt: z.string(), organizationId: uuid, memberId: uuid }).strict(),
   "POST /v1/organization/connection-codes": z
     .object({
       id: uuid,

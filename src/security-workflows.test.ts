@@ -51,6 +51,7 @@ function fixture() {
     displayName: "Member",
   });
   repo.grantRole(admin, "organization_admin");
+  repo.grantRole(admin, "approver");
   const codes = new InMemoryConnectionCodeStore();
   const tokens = {
     ...config,
@@ -75,6 +76,7 @@ test("secure connection codes are hashed, scoped, single-use, expiring, auditabl
   const f = fixture();
   const app = buildApp(f.tokens, {
     accessControl: new AccessControl(f.tokens),
+    organizationStore: f.repo,
     connectionCodes: f.service,
   });
   try {
@@ -147,6 +149,7 @@ test("non-admin cannot issue codes and badly formed data is rejected before serv
   const f = fixture();
   const app = buildApp(f.tokens, {
     accessControl: new AccessControl(f.tokens),
+    organizationStore: f.repo,
     connectionCodes: f.service,
   });
   try {
@@ -263,6 +266,8 @@ test("API does not repeat financial mutation when the same Idempotency-Key is re
   let calls = 0;
   const app = buildApp(f.tokens, {
     accessControl: new AccessControl(f.tokens),
+    organizationStore: f.repo,
+    vaultTenantAccess: async () => true,
     financialIdempotency: new FinancialIdempotencyService(
       new MemoryFinancialIdempotencyStore(),
     ),
@@ -281,7 +286,7 @@ test("API does not repeat financial mutation when the same Idempotency-Key is re
     const key = randomUUID();
     const payload = {
       action: "approve-payment",
-      sourceAccount: "GTESTACCOUNT",
+      sourceAccount: "GADMIN",
       paymentId: "1",
     };
     const options = {
@@ -365,7 +370,11 @@ test("worker processes queued jobs; bounded failures become dead letters and can
   assert.equal((await queue.get(failing.id, org))?.status, "succeeded");
 });
 test("a malformed service response is blocked by the runtime response schema", async () => {
-  const app = buildApp(config, {
+  const f = fixture();
+  const app = buildApp(f.tokens, {
+    accessControl: new AccessControl(f.tokens),
+    organizationStore: f.repo,
+    vaultTenantAccess: async () => true,
     vaultTransactions: { prepare: async () => ({ unexpected: true }) } as never,
   });
   try {
@@ -374,7 +383,7 @@ test("a malformed service response is blocked by the runtime response schema", a
       url: "/v1/vault/transactions",
       payload: {
         action: "approve-payment",
-        sourceAccount: "GTESTACCOUNT",
+        sourceAccount: "GADMIN",
         paymentId: "1",
       },
     });
