@@ -1140,14 +1140,12 @@ export function buildApp(
     try {
       if (dependencies.jobs) {
         const principal = principals.get(request)!;
-        return reply
-          .status(202)
-          .send(
-            await dependencies.jobs.enqueue(principal.organizationId, {
-              type: "audit-index",
-              payload: {},
-            }),
-          );
+        return reply.status(202).send(
+          await dependencies.jobs.enqueue(principal.organizationId, {
+            type: "audit-index",
+            payload: {},
+          }),
+        );
       }
       return await dependencies.vaultAuditIndexer.sync();
     } catch (error) {
