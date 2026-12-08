@@ -31,7 +31,9 @@
   "paths": {
     "/health": {
       "get": {
-        "tags": ["Status"],
+        "tags": [
+          "Status"
+        ],
         "operationId": "getHealth",
         "summary": "Liveness",
         "security": [],
@@ -111,7 +113,9 @@
     },
     "/ready": {
       "get": {
-        "tags": ["Status"],
+        "tags": [
+          "Status"
+        ],
         "operationId": "getReadiness",
         "summary": "Dependency readiness",
         "security": [],
@@ -191,7 +195,9 @@
     },
     "/policy": {
       "get": {
-        "tags": ["Status"],
+        "tags": [
+          "Status"
+        ],
         "operationId": "getReleasePolicy",
         "summary": "Release policy and network boundary",
         "security": [],
@@ -271,7 +277,9 @@
     },
     "/release": {
       "get": {
-        "tags": ["Status"],
+        "tags": [
+          "Status"
+        ],
         "operationId": "getReleaseDecision",
         "summary": "Mainnet decision evidence",
         "security": [],
@@ -351,7 +359,9 @@
     },
     "/metrics": {
       "get": {
-        "tags": ["Status"],
+        "tags": [
+          "Status"
+        ],
         "operationId": "getMetrics",
         "summary": "Prometheus operational metrics",
         "security": [
@@ -435,7 +445,9 @@
     },
     "/v1/auth/challenge": {
       "post": {
-        "tags": ["Authentication"],
+        "tags": [
+          "Authentication"
+        ],
         "operationId": "createWalletChallenge",
         "summary": "Issue one-time five-minute wallet challenge",
         "security": [],
@@ -525,7 +537,9 @@
     },
     "/v1/auth/sessions": {
       "post": {
-        "tags": ["Authentication"],
+        "tags": [
+          "Authentication"
+        ],
         "operationId": "createWalletSession",
         "summary": "Verify Ed25519 signature and mint fifteen-minute session",
         "security": [],
@@ -615,7 +629,9 @@
     },
     "/v1/auth/logout": {
       "post": {
-        "tags": ["Authentication"],
+        "tags": [
+          "Authentication"
+        ],
         "operationId": "revokeWalletSession",
         "summary": "Revoke the current bearer session",
         "security": [
@@ -693,7 +709,9 @@
     },
     "/v1/organization/members": {
       "post": {
-        "tags": ["Organizations"],
+        "tags": [
+          "Organizations"
+        ],
         "operationId": "createMember",
         "summary": "Add a member in the caller's organization (admin only)",
         "security": [
@@ -793,7 +811,9 @@
     },
     "/v1/organization/roles": {
       "post": {
-        "tags": ["Organizations"],
+        "tags": [
+          "Organizations"
+        ],
         "operationId": "grantMemberRole",
         "summary": "Grant scoped role and write audit record (admin only)",
         "security": [
@@ -814,7 +834,9 @@
                       "const": true
                     }
                   },
-                  "required": ["granted"],
+                  "required": [
+                    "granted"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -895,7 +917,9 @@
     },
     "/v1/organization/approval-authorities": {
       "post": {
-        "tags": ["Organizations"],
+        "tags": [
+          "Organizations"
+        ],
         "operationId": "createApprovalAuthority",
         "summary": "Create allocation-specific approval authority",
         "security": [
@@ -916,7 +940,9 @@
                       "const": true
                     }
                   },
-                  "required": ["created"],
+                  "required": [
+                    "created"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -997,7 +1023,9 @@
     },
     "/v1/organization/approval-authorities/{id}": {
       "delete": {
-        "tags": ["Organizations"],
+        "tags": [
+          "Organizations"
+        ],
         "operationId": "revokeApprovalAuthority",
         "summary": "Revoke approval authority",
         "security": [
@@ -1086,7 +1114,9 @@
     },
     "/v1/payment-approvals/authorize": {
       "post": {
-        "tags": ["Treasury"],
+        "tags": [
+          "Treasury"
+        ],
         "operationId": "authorizePaymentApproval",
         "summary": "Check requester/approver separation and caller identity",
         "security": [
@@ -1107,7 +1137,9 @@
                       "const": true
                     }
                   },
-                  "required": ["authorized"],
+                  "required": [
+                    "authorized"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1188,7 +1220,9 @@
     },
     "/v1/vault/transactions": {
       "post": {
-        "tags": ["Treasury"],
+        "tags": [
+          "Treasury"
+        ],
         "operationId": "prepareVaultTransaction",
         "summary": "Prepare an unsigned non-custodial Soroban transaction",
         "security": [
@@ -1284,7 +1318,9 @@
     },
     "/v1/vault/transactions/submit": {
       "post": {
-        "tags": ["Treasury"],
+        "tags": [
+          "Treasury"
+        ],
         "operationId": "submitSignedTransaction",
         "summary": "Relay caller-signed XDR with tenant-scoped idempotency",
         "security": [
@@ -1384,7 +1420,9 @@
     },
     "/v1/vault/transactions/{transactionHash}/status": {
       "get": {
-        "tags": ["Treasury"],
+        "tags": [
+          "Treasury"
+        ],
         "operationId": "getTransactionStatus",
         "summary": "Retrieve caller-tenant transaction confirmation state",
         "security": [
@@ -1480,7 +1518,9 @@
     },
     "/v1/audit/index": {
       "post": {
-        "tags": ["Audit"],
+        "tags": [
+          "Audit"
+        ],
         "operationId": "indexVaultAudit",
         "summary": "Index events for the caller-owned vault (admin/auditor)",
         "security": [
@@ -1504,7 +1544,37 @@
                       "type": "string"
                     }
                   },
-                  "required": ["indexed", "cursor"],
+                  "required": [
+                    "indexed",
+                    "cursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Audit indexing job queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1575,7 +1645,9 @@
     },
     "/v1/audit/allocations/{allocationId}": {
       "get": {
-        "tags": ["Audit"],
+        "tags": [
+          "Audit"
+        ],
         "operationId": "getAllocationAudit",
         "summary": "Tenant-authorized allocation ledger events",
         "security": [
@@ -1671,7 +1743,9 @@
     },
     "/v1/audit/payments/{paymentId}": {
       "get": {
-        "tags": ["Audit"],
+        "tags": [
+          "Audit"
+        ],
         "operationId": "getPaymentAudit",
         "summary": "Tenant-authorized payment ledger events",
         "security": [
@@ -1764,6 +1838,679 @@
           }
         ]
       }
+    },
+    "/v1/organization/connection-codes": {
+      "post": {
+        "tags": [
+          "Security"
+        ],
+        "operationId": "issueConnectionCode",
+        "summary": "Issue a short-lived single-use connection code for a current tenant member (admin)",
+        "security": [
+          {
+            "BearerAuth": [],
+            "OrganizationId": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetMemberId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "ttlMinutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 60
+                  }
+                },
+                "required": [
+                  "targetMemberId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organization/connection-codes/redeem": {
+      "post": {
+        "tags": [
+          "Security"
+        ],
+        "operationId": "redeemConnectionCode",
+        "summary": "Redeem a single-use secret without obtaining a wallet session",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "targetMemberId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "code",
+                  "targetMemberId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "organizationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "memberId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "connected": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "organizationId",
+                    "memberId",
+                    "connected"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organization/connection-codes/{id}/revoke": {
+      "post": {
+        "tags": [
+          "Security"
+        ],
+        "operationId": "revokeConnectionCode",
+        "summary": "Revoke a connection code as an organization admin",
+        "security": [
+          {
+            "BearerAuth": [],
+            "OrganizationId": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revoked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "revoked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/reconcile": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "enqueueTransactionReconciliation",
+        "summary": "Queue a tenant-scoped submitted transaction reconciliation",
+        "security": [
+          {
+            "BearerAuth": [],
+            "OrganizationId": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transactionHash": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "transactionHash"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "getJobStatus",
+        "summary": "Get a job belonging to the authenticated tenant",
+        "security": [
+          {
+            "BearerAuth": [],
+            "OrganizationId": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "running",
+                        "succeeded",
+                        "dead"
+                      ]
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
+                    "maxAttempts": {
+                      "type": "integer"
+                    },
+                    "result": {},
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "status",
+                    "attempts",
+                    "maxAttempts",
+                    "result",
+                    "errorCode"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}/retry": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "operationId": "retryDeadLetterJob",
+        "summary": "Admin-only retry for a dead-letter job",
+        "security": [
+          {
+            "BearerAuth": [],
+            "OrganizationId": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "retried": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "retried"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1813,11 +2560,17 @@
                 "type": "string"
               }
             },
-            "required": ["code", "message", "requestId"],
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
             "additionalProperties": false
           }
         },
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "additionalProperties": false
       },
       "Health": {
@@ -1833,27 +2586,40 @@
             "type": "string"
           }
         },
-        "required": ["status", "service", "environment"],
+        "required": [
+          "status",
+          "service",
+          "environment"
+        ],
         "additionalProperties": false
       },
       "Readiness": {
         "type": "object",
         "properties": {
           "status": {
-            "enum": ["ready", "not_ready"]
+            "enum": [
+              "ready",
+              "not_ready"
+            ]
           },
           "service": {
             "const": "stelloc-backend"
           }
         },
-        "required": ["status", "service"],
+        "required": [
+          "status",
+          "service"
+        ],
         "additionalProperties": false
       },
       "Policy": {
         "type": "object",
         "properties": {
           "networkMode": {
-            "enum": ["testnet", "mainnet"]
+            "enum": [
+              "testnet",
+              "mainnet"
+            ]
           },
           "mainnetEnabled": {
             "type": "boolean"
@@ -1865,7 +2631,12 @@
             "type": "string"
           }
         },
-        "required": ["networkMode", "mainnetEnabled", "status", "custodyModel"],
+        "required": [
+          "networkMode",
+          "mainnetEnabled",
+          "status",
+          "custodyModel"
+        ],
         "additionalProperties": true
       },
       "Release": {
@@ -1876,7 +2647,10 @@
             "type": "string"
           },
           "releaseId": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "approved": {
             "type": "boolean"
@@ -1895,7 +2669,10 @@
             "format": "uuid"
           }
         },
-        "required": ["organizationId", "memberId"],
+        "required": [
+          "organizationId",
+          "memberId"
+        ],
         "additionalProperties": false
       },
       "ChallengeResponse": {
@@ -1913,7 +2690,11 @@
             "format": "date-time"
           }
         },
-        "required": ["challengeId", "message", "expiresAt"],
+        "required": [
+          "challengeId",
+          "message",
+          "expiresAt"
+        ],
         "additionalProperties": false
       },
       "SessionRequest": {
@@ -1928,7 +2709,10 @@
             "contentEncoding": "base64"
           }
         },
-        "required": ["challengeId", "signature"],
+        "required": [
+          "challengeId",
+          "signature"
+        ],
         "additionalProperties": false
       },
       "SessionResponse": {
@@ -1979,7 +2763,11 @@
             "maxLength": 160
           }
         },
-        "required": ["id", "stellarAddress", "displayName"],
+        "required": [
+          "id",
+          "stellarAddress",
+          "displayName"
+        ],
         "additionalProperties": false
       },
       "RoleRequest": {
@@ -2000,7 +2788,10 @@
             ]
           }
         },
-        "required": ["memberId", "role"],
+        "required": [
+          "memberId",
+          "role"
+        ],
         "additionalProperties": false
       },
       "AuthorityRequest": {
@@ -2018,7 +2809,11 @@
             "pattern": "^[0-9]+$"
           }
         },
-        "required": ["memberId", "vaultContractId", "allocationId"],
+        "required": [
+          "memberId",
+          "vaultContractId",
+          "allocationId"
+        ],
         "additionalProperties": false
       },
       "PaymentAuthorizationRequest": {
@@ -2062,7 +2857,9 @@
             "maxLength": 100000
           }
         },
-        "required": ["signedTransactionXdr"],
+        "required": [
+          "signedTransactionXdr"
+        ],
         "additionalProperties": false
       },
       "TransactionStatus": {
@@ -2080,7 +2877,11 @@
             "type": "string"
           },
           "confirmationState": {
-            "enum": ["pending", "success", "failed"]
+            "enum": [
+              "pending",
+              "success",
+              "failed"
+            ]
           }
         },
         "required": [
@@ -2102,7 +2903,9 @@
             }
           }
         },
-        "required": ["events"],
+        "required": [
+          "events"
+        ],
         "additionalProperties": false
       },
       "VaultTransactionRequest": {
@@ -2246,7 +3049,11 @@
                 "pattern": "^[0-9]+$"
               }
             },
-            "required": ["action", "sourceAccount", "paymentId"],
+            "required": [
+              "action",
+              "sourceAccount",
+              "paymentId"
+            ],
             "additionalProperties": false
           },
           {
@@ -2264,7 +3071,11 @@
                 "pattern": "^[0-9]+$"
               }
             },
-            "required": ["action", "sourceAccount", "paymentId"],
+            "required": [
+              "action",
+              "sourceAccount",
+              "paymentId"
+            ],
             "additionalProperties": false
           }
         ],

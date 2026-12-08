@@ -52,7 +52,7 @@ export async function verifyOpenApi(): Promise<void> {
         seenOperationIds.add(op.operationId);
         if (
           pathName.startsWith("/v1/") &&
-          !["/v1/auth/challenge", "/v1/auth/sessions"].includes(pathName)
+          !["/v1/auth/challenge", "/v1/auth/sessions", "/v1/organization/connection-codes/redeem"].includes(pathName)
         ) {
           assert(
             op.security.some(
