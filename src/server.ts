@@ -4,8 +4,16 @@ import { Pool } from "pg";
 
 import { ApprovalAuthorizationService } from "./approval-authorization.js";
 import { AccessControl } from "./access-control.js";
-import { ConnectionCodeService, InMemoryConnectionCodeStore, PostgresConnectionCodeStore } from "./connection-codes.js";
-import { FinancialIdempotencyService, MemoryFinancialIdempotencyStore, PostgresFinancialIdempotencyStore } from "./financial-idempotency.js";
+import {
+  ConnectionCodeService,
+  InMemoryConnectionCodeStore,
+  PostgresConnectionCodeStore,
+} from "./connection-codes.js";
+import {
+  FinancialIdempotencyService,
+  MemoryFinancialIdempotencyStore,
+  PostgresFinancialIdempotencyStore,
+} from "./financial-idempotency.js";
 import { JobQueue, PostgresJobStore } from "./job-queue.js";
 import { MemoryRateLimitStore, PostgresRateLimitStore } from "./rate-limit.js";
 import {
@@ -58,11 +66,18 @@ async function start(): Promise<void> {
         ? new PostgresWalletAuthStore(databasePool)
         : new InMemoryWalletAuthStore(),
     );
-    const jobs = databasePool ? new JobQueue(new PostgresJobStore(databasePool)) : undefined;
+    const jobs = databasePool
+      ? new JobQueue(new PostgresJobStore(databasePool))
+      : undefined;
     const operationalMonitor = new OperationalMonitor({
       alertSink: config.STELLOC_ALERT_WEBHOOK_URL
         ? jobs
-          ? async (alert) => { await jobs.enqueue("system", { type: "alert-notification", payload: alert }); }
+          ? async (alert) => {
+              await jobs.enqueue("system", {
+                type: "alert-notification",
+                payload: alert,
+              });
+            }
           : createWebhookAlertSink(config.STELLOC_ALERT_WEBHOOK_URL)
         : undefined,
     });
@@ -70,12 +85,17 @@ async function start(): Promise<void> {
       operationalMonitor,
       jobs,
       rateLimitStore: databasePool
-        ? new PostgresRateLimitStore(databasePool) : new MemoryRateLimitStore(),
+        ? new PostgresRateLimitStore(databasePool)
+        : new MemoryRateLimitStore(),
       financialIdempotency: new FinancialIdempotencyService(
-        databasePool ? new PostgresFinancialIdempotencyStore(databasePool) : new MemoryFinancialIdempotencyStore(),
+        databasePool
+          ? new PostgresFinancialIdempotencyStore(databasePool)
+          : new MemoryFinancialIdempotencyStore(),
       ),
       connectionCodes: new ConnectionCodeService(
-        databasePool ? new PostgresConnectionCodeStore(databasePool) : new InMemoryConnectionCodeStore(),
+        databasePool
+          ? new PostgresConnectionCodeStore(databasePool)
+          : new InMemoryConnectionCodeStore(),
         organizations,
       ),
       readiness: databasePool

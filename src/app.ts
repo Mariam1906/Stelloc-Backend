@@ -11,10 +11,22 @@ import {
   type AuthenticatedPrincipal,
 } from "./access-control.js";
 import { WalletAuthError, type WalletAuthService } from "./wallet-auth.js";
-import { ConnectionCodeError, type ConnectionCodeService } from "./connection-codes.js";
-import { IdempotencyError, tenantSubmissionKey, type FinancialIdempotencyService } from "./financial-idempotency.js";
+import {
+  ConnectionCodeError,
+  type ConnectionCodeService,
+} from "./connection-codes.js";
+import {
+  IdempotencyError,
+  tenantSubmissionKey,
+  type FinancialIdempotencyService,
+} from "./financial-idempotency.js";
 import type { JobQueue } from "./job-queue.js";
-import { MemoryRateLimitStore, classifyRequest, rateBudget, type RateLimitStore } from "./rate-limit.js";
+import {
+  MemoryRateLimitStore,
+  classifyRequest,
+  rateBudget,
+  type RateLimitStore,
+} from "./rate-limit.js";
 import { validateResponseForMethod } from "./response-contracts.js";
 import { OrganizationAdministrationService } from "./organization-administration.js";
 import {
@@ -43,13 +55,15 @@ import {
   WalletTransactionSubmissionService,
 } from "./wallet-transaction-submission.js";
 
-const paymentApprovalAuthorizationSchema = z.object({
-  organizationId: z.string().uuid(),
-  vaultContractId: z.string().min(1),
-  allocationId: z.string().regex(/^\d+$/),
-  requesterMemberId: z.string().uuid(),
-  approverMemberId: z.string().uuid(),
-}).strict();
+const paymentApprovalAuthorizationSchema = z
+  .object({
+    organizationId: z.string().uuid(),
+    vaultContractId: z.string().min(1),
+    allocationId: z.string().regex(/^\d+$/),
+    requesterMemberId: z.string().uuid(),
+    approverMemberId: z.string().uuid(),
+  })
+  .strict();
 
 const positiveInteger = z.string().regex(/^\d+$/);
 const positiveAmount = z.string().regex(/^[1-9]\d*$/);
@@ -191,7 +205,9 @@ export function buildApp(
       .filter(Boolean),
   );
   const rateLimiter = dependencies.rateLimitStore ?? new MemoryRateLimitStore();
-  const accessControl = dependencies.accessControl ?? new AccessControl(config, dependencies.walletAuth);
+  const accessControl =
+    dependencies.accessControl ??
+    new AccessControl(config, dependencies.walletAuth);
   const operationalMonitor =
     dependencies.operationalMonitor ?? new OperationalMonitor();
   app.addHook("onRequest", async (request, reply) => {
@@ -228,16 +244,26 @@ export function buildApp(
     if (!request.url.startsWith("/v1/")) return;
     const category = classifyRequest(request.method, request.url);
     const contentLength = Number(request.headers["content-length"] ?? 0);
-    const bodyCap = category === "connection-redeem" || category === "connection-admin"
-      ? 2_048 : category === "financial" ? 100_000 : 16_384;
+    const bodyCap =
+      category === "connection-redeem" || category === "connection-admin"
+        ? 2_048
+        : category === "financial"
+          ? 100_000
+          : 16_384;
     if (request.method !== "GET" && contentLength > bodyCap)
       return reply.status(413).send({
-        error: { code: "BODY_TOO_LARGE", message: "Request body exceeds this endpoint's size limit", requestId: request.id },
+        error: {
+          code: "BODY_TOO_LARGE",
+          message: "Request body exceeds this endpoint's size limit",
+          requestId: request.id,
+        },
       });
     const budget = rateBudget(category, config.STELLOC_RATE_LIMIT_MAX);
     const path = request.url.split("?")[0];
-    const anonymous = path === "/v1/organization/connection-codes/redeem" ||
-      path === "/v1/auth/challenge" || path === "/v1/auth/sessions";
+    const anonymous =
+      path === "/v1/organization/connection-codes/redeem" ||
+      path === "/v1/auth/challenge" ||
+      path === "/v1/auth/sessions";
     let actor: AuthenticatedPrincipal | undefined;
     if (!anonymous && request.headers.authorization) {
       try {
@@ -245,21 +271,44 @@ export function buildApp(
           request.headers.authorization,
           request.headers["x-stelloc-organization-id"] as string | undefined,
         );
-      } catch { /* Keep invalid credentials within IP limits. */ }
+      } catch {
+        /* Keep invalid credentials within IP limits. */
+      }
     }
     for (const bucket of [
       { key: "ip|" + request.ip + "|" + category, limit: budget },
-      ...(actor ? [{
-        key: "actor|" + actor.organizationId + "|" + actor.memberId + "|" + category,
-        limit: budget,
-      }] : []),
+      ...(actor
+        ? [
+            {
+              key:
+                "actor|" +
+                actor.organizationId +
+                "|" +
+                actor.memberId +
+                "|" +
+                category,
+              limit: budget,
+            },
+          ]
+        : []),
     ]) {
-      const result = await rateLimiter.consume(bucket.key, bucket.limit, 60_000);
+      const result = await rateLimiter.consume(
+        bucket.key,
+        bucket.limit,
+        60_000,
+      );
       if (!result.allowed) {
         operationalMonitor.recordAbuse(category, "rate_limited");
-        return reply.status(429).header("Retry-After", String(result.retryAfter)).send({
-          error: { code: "RATE_LIMITED", message: "Too many requests; retry after the indicated delay", requestId: request.id },
-        });
+        return reply
+          .status(429)
+          .header("Retry-After", String(result.retryAfter))
+          .send({
+            error: {
+              code: "RATE_LIMITED",
+              message: "Too many requests; retry after the indicated delay",
+              requestId: request.id,
+            },
+          });
       }
     }
   });
@@ -276,7 +325,8 @@ export function buildApp(
     const path = request.url.split("?")[0];
     if (
       request.method === "POST" &&
-      (path === "/v1/auth/challenge" || path === "/v1/auth/sessions" ||
+      (path === "/v1/auth/challenge" ||
+        path === "/v1/auth/sessions" ||
         path === "/v1/organization/connection-codes/redeem")
     )
       return;
@@ -302,38 +352,75 @@ export function buildApp(
   });
 
   app.addHook("preValidation", async (request, reply) => {
-    if (request.url.startsWith("/v1/") &&
-      typeof request.query === "object" && request.query !== null &&
-      Object.keys(request.query).length > 0)
+    if (
+      request.url.startsWith("/v1/") &&
+      typeof request.query === "object" &&
+      request.query !== null &&
+      Object.keys(request.query).length > 0
+    )
       return reply.status(400).send({
-        error: { code: "INVALID_REQUEST", message: "Unexpected query parameters", requestId: request.id },
+        error: {
+          code: "INVALID_REQUEST",
+          message: "Unexpected query parameters",
+          requestId: request.id,
+        },
       });
   });
   app.addHook("preSerialization", async (request, reply, payload) => {
-    if (!request.url.startsWith("/v1/") &&
-      !["/health", "/ready", "/policy", "/release"].includes(request.url)) return payload;
+    if (
+      !request.url.startsWith("/v1/") &&
+      !["/health", "/ready", "/policy", "/release"].includes(request.url)
+    )
+      return payload;
     try {
-      validateResponseForMethod(request.method, request.routeOptions.url ?? "", reply.statusCode, payload);
+      validateResponseForMethod(
+        request.method,
+        request.routeOptions.url ?? "",
+        reply.statusCode,
+        payload,
+      );
     } catch {
       request.log.error("API response contract violation");
       reply.status(500);
-      return { error: { code: "RESPONSE_CONTRACT_VIOLATION", message: "An unexpected error occurred", requestId: request.id } };
+      return {
+        error: {
+          code: "RESPONSE_CONTRACT_VIOLATION",
+          message: "An unexpected error occurred",
+          requestId: request.id,
+        },
+      };
     }
     return payload;
   });
   const withFinancialIdempotency = async <T>(
-    request: FastifyRequest, action: string, payload: unknown,
+    request: FastifyRequest,
+    action: string,
+    payload: unknown,
     operation: (key: string) => Promise<T>,
   ): Promise<T> => {
     const principal = principals.get(request);
-    if (!principal) throw new IdempotencyError("AUTHENTICATION_REQUIRED", "Authenticated wallet session required", 401);
+    if (!principal)
+      throw new IdempotencyError(
+        "AUTHENTICATION_REQUIRED",
+        "Authenticated wallet session required",
+        401,
+      );
     if (!dependencies.financialIdempotency)
       return operation(String(request.headers["idempotency-key"] ?? ""));
-    const key = idempotencyKeySchema.safeParse(request.headers["idempotency-key"]);
-    if (!key.success) throw new IdempotencyError(
-      "IDEMPOTENCY_KEY_REQUIRED", "A valid UUID Idempotency-Key header is required", 400);
+    const key = idempotencyKeySchema.safeParse(
+      request.headers["idempotency-key"],
+    );
+    if (!key.success)
+      throw new IdempotencyError(
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "A valid UUID Idempotency-Key header is required",
+        400,
+      );
     return dependencies.financialIdempotency.run(
-      principal.organizationId, action, key.data, payload,
+      principal.organizationId,
+      action,
+      key.data,
+      payload,
       () => operation(tenantSubmissionKey(principal.organizationId, key.data)),
     );
   };
@@ -586,45 +673,103 @@ export function buildApp(
     return reply.status(204).send();
   });
 
-  const codeIssueSchema = z.object({
-    targetMemberId: z.string().uuid(),
-    ttlMinutes: z.number().int().min(5).max(60).default(15),
-  }).strict();
-  const codeRedeemSchema = z.object({
-    code: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-    targetMemberId: z.string().uuid(),
-  }).strict();
+  const codeIssueSchema = z
+    .object({
+      targetMemberId: z.string().uuid(),
+      ttlMinutes: z.number().int().min(5).max(60).default(15),
+    })
+    .strict();
+  const codeRedeemSchema = z
+    .object({
+      code: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+      targetMemberId: z.string().uuid(),
+    })
+    .strict();
   app.post("/v1/organization/connection-codes", async (request, reply) => {
     if (!(await requireRoles(request, reply, ["organization_admin"]))) return;
     const parsed = codeIssueSchema.safeParse(request.body);
     if (!parsed.success)
-      return unauthorized(reply, request, "INVALID_REQUEST", "Invalid connection-code request", 400);
+      return unauthorized(
+        reply,
+        request,
+        "INVALID_REQUEST",
+        "Invalid connection-code request",
+        400,
+      );
     if (!dependencies.connectionCodes)
-      return unauthorized(reply, request, "CONNECTION_CODES_UNAVAILABLE", "Connection-code service unavailable", 503);
+      return unauthorized(
+        reply,
+        request,
+        "CONNECTION_CODES_UNAVAILABLE",
+        "Connection-code service unavailable",
+        503,
+      );
     const result = await dependencies.connectionCodes.issue(
-      principals.get(request)!, parsed.data.targetMemberId, parsed.data.ttlMinutes);
+      principals.get(request)!,
+      parsed.data.targetMemberId,
+      parsed.data.ttlMinutes,
+    );
     reply.header("Cache-Control", "no-store");
     return reply.status(201).send(result);
   });
-  app.post("/v1/organization/connection-codes/redeem", async (request, reply) => {
-    const parsed = codeRedeemSchema.safeParse(request.body);
-    if (!parsed.success)
-      return unauthorized(reply, request, "INVALID_REQUEST", "Invalid connection-code request", 400);
-    if (!dependencies.connectionCodes)
-      return unauthorized(reply, request, "CONNECTION_CODES_UNAVAILABLE", "Connection-code service unavailable", 503);
-    reply.header("Cache-Control", "no-store");
-    return dependencies.connectionCodes.redeem(parsed.data.code, parsed.data.targetMemberId);
-  });
-  app.post("/v1/organization/connection-codes/:id/revoke", async (request, reply) => {
-    if (!(await requireRoles(request, reply, ["organization_admin"]))) return;
-    const parsed = z.object({ id: z.string().uuid() }).strict().safeParse(request.params);
-    if (!parsed.success)
-      return unauthorized(reply, request, "INVALID_REQUEST", "Invalid code identifier", 400);
-    if (!dependencies.connectionCodes)
-      return unauthorized(reply, request, "CONNECTION_CODES_UNAVAILABLE", "Connection-code service unavailable", 503);
-    await dependencies.connectionCodes.revoke(principals.get(request)!, parsed.data.id);
-    return { revoked: true };
-  });
+  app.post(
+    "/v1/organization/connection-codes/redeem",
+    async (request, reply) => {
+      const parsed = codeRedeemSchema.safeParse(request.body);
+      if (!parsed.success)
+        return unauthorized(
+          reply,
+          request,
+          "INVALID_REQUEST",
+          "Invalid connection-code request",
+          400,
+        );
+      if (!dependencies.connectionCodes)
+        return unauthorized(
+          reply,
+          request,
+          "CONNECTION_CODES_UNAVAILABLE",
+          "Connection-code service unavailable",
+          503,
+        );
+      reply.header("Cache-Control", "no-store");
+      return dependencies.connectionCodes.redeem(
+        parsed.data.code,
+        parsed.data.targetMemberId,
+      );
+    },
+  );
+  app.post(
+    "/v1/organization/connection-codes/:id/revoke",
+    async (request, reply) => {
+      if (!(await requireRoles(request, reply, ["organization_admin"]))) return;
+      const parsed = z
+        .object({ id: z.string().uuid() })
+        .strict()
+        .safeParse(request.params);
+      if (!parsed.success)
+        return unauthorized(
+          reply,
+          request,
+          "INVALID_REQUEST",
+          "Invalid code identifier",
+          400,
+        );
+      if (!dependencies.connectionCodes)
+        return unauthorized(
+          reply,
+          request,
+          "CONNECTION_CODES_UNAVAILABLE",
+          "Connection-code service unavailable",
+          503,
+        );
+      await dependencies.connectionCodes.revoke(
+        principals.get(request)!,
+        parsed.data.id,
+      );
+      return { revoked: true };
+    },
+  );
 
   app.post("/v1/organization/members", async (request, reply) => {
     const input = memberSchema.safeParse(request.body);
@@ -753,10 +898,17 @@ export function buildApp(
         "Caller must be the selected approver",
       );
     try {
-      return await withFinancialIdempotency(request, "authorize-payment", parsed.data, async () => {
-        await dependencies.approvalAuthorization!.authorizePaymentApproval(parsed.data);
-        return { authorized: true };
-      });
+      return await withFinancialIdempotency(
+        request,
+        "authorize-payment",
+        parsed.data,
+        async () => {
+          await dependencies.approvalAuthorization!.authorizePaymentApproval(
+            parsed.data,
+          );
+          return { authorized: true };
+        },
+      );
     } catch (error) {
       if (isApprovalAuthorizationError(error)) {
         return reply.status(403).send({
@@ -815,8 +967,15 @@ export function buildApp(
         "Source wallet must belong to the caller",
       );
     try {
-      return await withFinancialIdempotency(request, "prepare-" + parsed.data.action, parsed.data, async () =>
-        dependencies.vaultTransactions!.prepare(parsed.data as VaultTransactionRequest));
+      return await withFinancialIdempotency(
+        request,
+        "prepare-" + parsed.data.action,
+        parsed.data,
+        async () =>
+          dependencies.vaultTransactions!.prepare(
+            parsed.data as VaultTransactionRequest,
+          ),
+      );
     } catch (error) {
       if (error instanceof VaultTransactionError) {
         return reply.status(error.statusCode).send({
@@ -878,13 +1037,21 @@ export function buildApp(
         "Caller is not an organization member",
       );
     try {
-      return await withFinancialIdempotency(request, "submit-signed-transaction", parsed.data, async (tenantKey) => {
-        const submitted = await dependencies.walletTransactionSubmission!.submit(
-          parsed.data.signedTransactionXdr, tenantKey || idempotencyKey.data,
-          principal.organizationId, member.stellarAddress,
-        );
-        return { ...submitted, idempotencyKey: idempotencyKey.data };
-      });
+      return await withFinancialIdempotency(
+        request,
+        "submit-signed-transaction",
+        parsed.data,
+        async (tenantKey) => {
+          const submitted =
+            await dependencies.walletTransactionSubmission!.submit(
+              parsed.data.signedTransactionXdr,
+              tenantKey || idempotencyKey.data,
+              principal.organizationId,
+              member.stellarAddress,
+            );
+          return { ...submitted, idempotencyKey: idempotencyKey.data };
+        },
+      );
     } catch (error) {
       if (error instanceof WalletTransactionSubmissionError) {
         return reply.status(error.statusCode).send({
@@ -973,9 +1140,14 @@ export function buildApp(
     try {
       if (dependencies.jobs) {
         const principal = principals.get(request)!;
-        return reply.status(202).send(
-          await dependencies.jobs.enqueue(principal.organizationId, { type: "audit-index", payload: {} }),
-        );
+        return reply
+          .status(202)
+          .send(
+            await dependencies.jobs.enqueue(principal.organizationId, {
+              type: "audit-index",
+              payload: {},
+            }),
+          );
       }
       return await dependencies.vaultAuditIndexer.sync();
     } catch (error) {
@@ -995,44 +1167,134 @@ export function buildApp(
   });
 
   app.post("/v1/jobs/reconcile", async (request, reply) => {
-    const parsed = z.object({ transactionHash: transactionHashSchema }).strict().safeParse(request.body);
+    const parsed = z
+      .object({ transactionHash: transactionHashSchema })
+      .strict()
+      .safeParse(request.body);
     if (!parsed.success)
-      return unauthorized(reply, request, "INVALID_REQUEST", "Invalid transaction hash", 400);
-    if (!(await requireRoles(request, reply, ["organization_admin", "auditor"]))) return;
+      return unauthorized(
+        reply,
+        request,
+        "INVALID_REQUEST",
+        "Invalid transaction hash",
+        400,
+      );
+    if (
+      !(await requireRoles(request, reply, ["organization_admin", "auditor"]))
+    )
+      return;
     if (!(await requireVault(request, reply))) return;
     if (!dependencies.jobs)
-      return unauthorized(reply, request, "QUEUE_UNAVAILABLE", "Background jobs unavailable", 503);
-    return reply.status(202).send(await dependencies.jobs.enqueue(
-      principals.get(request)!.organizationId,
-      { type: "transaction-reconcile", payload: parsed.data },
-    ));
+      return unauthorized(
+        reply,
+        request,
+        "QUEUE_UNAVAILABLE",
+        "Background jobs unavailable",
+        503,
+      );
+    return reply
+      .status(202)
+      .send(
+        await dependencies.jobs.enqueue(
+          principals.get(request)!.organizationId,
+          { type: "transaction-reconcile", payload: parsed.data },
+        ),
+      );
   });
   app.get("/v1/jobs/:id", async (request, reply) => {
-    const parsed = z.object({ id: z.string().uuid() }).strict().safeParse(request.params);
+    const parsed = z
+      .object({ id: z.string().uuid() })
+      .strict()
+      .safeParse(request.params);
     if (!parsed.success)
-      return unauthorized(reply, request, "INVALID_REQUEST", "Invalid job identifier", 400);
-    if (!(await requireRoles(request, reply, [
-      "organization_admin", "allocation_owner", "requester", "approver", "auditor", "viewer",
-    ]))) return;
+      return unauthorized(
+        reply,
+        request,
+        "INVALID_REQUEST",
+        "Invalid job identifier",
+        400,
+      );
+    if (
+      !(await requireRoles(request, reply, [
+        "organization_admin",
+        "allocation_owner",
+        "requester",
+        "approver",
+        "auditor",
+        "viewer",
+      ]))
+    )
+      return;
     if (!(await requireVault(request, reply))) return;
     if (!dependencies.jobs)
-      return unauthorized(reply, request, "QUEUE_UNAVAILABLE", "Background jobs unavailable", 503);
-    const job = await dependencies.jobs.get(parsed.data.id, principals.get(request)!.organizationId);
-    if (!job) return unauthorized(reply, request, "JOB_NOT_FOUND", "Job not found", 404);
+      return unauthorized(
+        reply,
+        request,
+        "QUEUE_UNAVAILABLE",
+        "Background jobs unavailable",
+        503,
+      );
+    const job = await dependencies.jobs.get(
+      parsed.data.id,
+      principals.get(request)!.organizationId,
+    );
+    if (!job)
+      return unauthorized(
+        reply,
+        request,
+        "JOB_NOT_FOUND",
+        "Job not found",
+        404,
+      );
     return {
-      id: job.id, type: job.type, status: job.status, attempts: job.attempts,
-      maxAttempts: job.maxAttempts, result: job.result ?? null, errorCode: job.errorCode ?? null,
+      id: job.id,
+      type: job.type,
+      status: job.status,
+      attempts: job.attempts,
+      maxAttempts: job.maxAttempts,
+      result: job.result ?? null,
+      errorCode: job.errorCode ?? null,
     };
   });
   app.post("/v1/jobs/:id/retry", async (request, reply) => {
-    const parsed = z.object({ id: z.string().uuid() }).strict().safeParse(request.params);
-    if (!parsed.success || (request.body !== undefined && !z.object({}).strict().safeParse(request.body).success))
-      return unauthorized(reply, request, "INVALID_REQUEST", "Invalid retry request", 400);
+    const parsed = z
+      .object({ id: z.string().uuid() })
+      .strict()
+      .safeParse(request.params);
+    if (
+      !parsed.success ||
+      (request.body !== undefined &&
+        !z.object({}).strict().safeParse(request.body).success)
+    )
+      return unauthorized(
+        reply,
+        request,
+        "INVALID_REQUEST",
+        "Invalid retry request",
+        400,
+      );
     if (!(await requireRoles(request, reply, ["organization_admin"]))) return;
     if (!dependencies.jobs)
-      return unauthorized(reply, request, "QUEUE_UNAVAILABLE", "Background jobs unavailable", 503);
-    if (!(await dependencies.jobs.retryDead(parsed.data.id, principals.get(request)!.organizationId)))
-      return unauthorized(reply, request, "DEAD_LETTER_NOT_FOUND", "Dead-letter job not found", 404);
+      return unauthorized(
+        reply,
+        request,
+        "QUEUE_UNAVAILABLE",
+        "Background jobs unavailable",
+        503,
+      );
+    if (
+      !(await dependencies.jobs.retryDead(
+        parsed.data.id,
+        principals.get(request)!.organizationId,
+      ))
+    )
+      return unauthorized(
+        reply,
+        request,
+        "DEAD_LETTER_NOT_FOUND",
+        "Dead-letter job not found",
+        404,
+      );
     return { retried: true };
   });
 
@@ -1133,9 +1395,16 @@ export function buildApp(
   );
 
   app.setErrorHandler((error, request, reply) => {
-    if (error instanceof ConnectionCodeError || error instanceof IdempotencyError)
+    if (
+      error instanceof ConnectionCodeError ||
+      error instanceof IdempotencyError
+    )
       return reply.status(error.statusCode).send({
-        error: { code: error.code, message: error.message, requestId: request.id },
+        error: {
+          code: error.code,
+          message: error.message,
+          requestId: request.id,
+        },
       });
     request.log.error(error, "Unhandled API error");
     const fastifyError = error as FastifyError;
@@ -1148,9 +1417,13 @@ export function buildApp(
       error: {
         code: statusCode === 500 ? "INTERNAL_ERROR" : "REQUEST_ERROR",
         message:
-          statusCode === 500 ? "An unexpected error occurred" :
-          statusCode === 413 ? "Request body is too large" :
-          statusCode === 400 ? "Malformed request" : "Request could not be processed",
+          statusCode === 500
+            ? "An unexpected error occurred"
+            : statusCode === 413
+              ? "Request body is too large"
+              : statusCode === 400
+                ? "Malformed request"
+                : "Request could not be processed",
         requestId: request.id,
       },
     });

@@ -71,7 +71,13 @@ export class PostgresRateLimitStore implements RateLimitStore {
   }
 }
 export type RateClass =
-  "auth-session" | "auth-challenge" | "connection-redeem" | "connection-admin" | "financial" | "read" | "write";
+  | "auth-session"
+  | "auth-challenge"
+  | "connection-redeem"
+  | "connection-admin"
+  | "financial"
+  | "read"
+  | "write";
 export function classifyRequest(method: string, url: string): RateClass {
   const path = url.split("?")[0] ?? url;
   if (path === "/v1/auth/sessions") return "auth-session";
