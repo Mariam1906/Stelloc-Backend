@@ -381,6 +381,7 @@ test("a malformed service response is blocked by the runtime response schema", a
     const result = await app.inject({
       method: "POST",
       url: "/v1/vault/transactions",
+      headers: adminHeaders,
       payload: {
         action: "approve-payment",
         sourceAccount: "GADMIN",

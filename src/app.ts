@@ -753,7 +753,7 @@ export function buildApp(
         "Caller must be the selected approver",
       );
     try {
-      return withFinancialIdempotency(request, "authorize-payment", parsed.data, async () => {
+      return await withFinancialIdempotency(request, "authorize-payment", parsed.data, async () => {
         await dependencies.approvalAuthorization!.authorizePaymentApproval(parsed.data);
         return { authorized: true };
       });
@@ -815,7 +815,7 @@ export function buildApp(
         "Source wallet must belong to the caller",
       );
     try {
-      return withFinancialIdempotency(request, "prepare-" + parsed.data.action, parsed.data, async () =>
+      return await withFinancialIdempotency(request, "prepare-" + parsed.data.action, parsed.data, async () =>
         dependencies.vaultTransactions!.prepare(parsed.data as VaultTransactionRequest));
     } catch (error) {
       if (error instanceof VaultTransactionError) {
@@ -878,7 +878,7 @@ export function buildApp(
         "Caller is not an organization member",
       );
     try {
-      return withFinancialIdempotency(request, "submit-signed-transaction", parsed.data, async (tenantKey) => {
+      return await withFinancialIdempotency(request, "submit-signed-transaction", parsed.data, async (tenantKey) => {
         const submitted = await dependencies.walletTransactionSubmission!.submit(
           parsed.data.signedTransactionXdr, tenantKey || idempotencyKey.data,
           principal.organizationId, member.stellarAddress,

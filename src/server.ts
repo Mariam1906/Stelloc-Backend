@@ -78,11 +78,6 @@ async function start(): Promise<void> {
         databasePool ? new PostgresConnectionCodeStore(databasePool) : new InMemoryConnectionCodeStore(),
         organizations,
       ),
-      isOrganizationAdmin: async (organizationId, memberId) => {
-        const member = await organizations.getMember(memberId, organizationId);
-        return member?.organizationId === organizationId &&
-          await organizations.hasRole(memberId, "organization_admin", organizationId);
-      },
       readiness: databasePool
         ? async () => {
             await databasePool.query("SELECT 1");
