@@ -115,6 +115,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/stelloc_test
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/stelloc_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -123,3 +124,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:db
+      - run: npm run test:integration

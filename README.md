@@ -278,3 +278,26 @@ Contributions are welcome. Choose an issue in this repository, discuss scope wit
 See [LICENSE](LICENSE) for the repository's Apache 2.0 license.
 
 Maintained by [Stellocation](https://github.com/Stellocation).
+
+## Secure API workflows (issues #36–#40)
+
+The backend implements hashed, time-limited, one-use organisation connection codes,
+per-actor and per-endpoint rate budgets, strict request/response contracts, durable
+tenant-scoped financial idempotency, and a PostgreSQL-backed job queue. Apply
+`db/migrations/008_security_workflows.sql` using `npm run migrate` **before**
+deploying the updated server or worker. See
+[security and job runbook](docs/security-workflows.md) for API examples, failure
+recovery, deployment ordering and boundary conditions.
+
+Run the API with `npm start` and a **separate worker** with `npm run worker`;
+the worker requires `DATABASE_URL`. Queue state survives service restarts,
+and `POST /v1/audit/index` enqueues an audit job in database-backed
+deployments. The backend does not store raw connection codes or wallet keys.
+Financial operations intentionally remain blocked after an uncertain outcome
+until they are reconciled, rather than risking a double submission.
+
+The connection-code redemption response is **not a bearer access token**. It
+verifies possession of a one-use code for an existing member but does not
+automatically create a login session. Production callers still need managed
+organisation-scoped bearer credentials, and Mainnet remains disabled until
+independent release approval.

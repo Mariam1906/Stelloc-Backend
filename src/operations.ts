@@ -41,6 +41,11 @@ export class OperationalMonitor {
     this.now = options.now ?? (() => new Date());
   }
 
+  public recordAbuse(category: string, outcome: string) {
+    // Only bounded, server-defined labels; never put tokens, IP addresses or codes in metrics.
+    this.increment("abuse|" + category + "|" + outcome);
+  }
+
   public recordHttpResponse(method: string, route: string, statusCode: number) {
     const statusClass = `${Math.floor(statusCode / 100)}xx`;
     this.increment(`http|${method.toUpperCase()}|${route}|${statusClass}`);
@@ -115,6 +120,15 @@ export class OperationalMonitor {
       if (kind !== "alert") continue;
       lines.push(
         `stelloc_alert_delivery_total${metricLabels({ dependency: dependency!, outcome: outcome! })} ${value}`,
+      );
+    }
+    lines.push("# HELP stelloc_abuse_events_total Blocked API abuse events.");
+    lines.push("# TYPE stelloc_abuse_events_total counter");
+    for (const [key, value] of [...this.counters.entries()].sort()) {
+      const [kind, category, outcome] = key.split("|");
+      if (kind !== "abuse") continue;
+      lines.push(
+        `stelloc_abuse_events_total${metricLabels({ category: category!, outcome: outcome! })} ${value}`,
       );
     }
     return `${lines.join("\n")}\n`;
